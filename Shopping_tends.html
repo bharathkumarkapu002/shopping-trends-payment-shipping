@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Methods & Shipping Choices</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            background: linear-gradient(to bottom, #ffffff, #000000);
+            color: #333333;
+            line-height: 1.6;
+            text-align: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header-chart-section {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #ffffff;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: sticky;
+            top: 0;
+            background-color: rgba(50, 50, 50, 0.9);
+            z-index: 1000;
+            padding: 10px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        h2 .scrolling-text {
+            display: inline-block;
+            white-space: nowrap;
+            animation: scrollLeftToRight 10s linear infinite;
+        }
+        @keyframes scrollLeftToRight {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        .student-info {
+            font-size: 12px;
+            color: #000000;
+            text-align: right;
+            margin-bottom: 5px;
+        }
+        .student-info span {
+            display: block;
+            line-height: 1.2;
+        }
+        h3 {
+            font-size: 20px;
+            color: #ff720e;
+            margin-bottom: 15px;
+        }
+        .chart-and-info-container {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            gap: 20px;
+        }
+        .chart-container {
+            background-color: rgba(50, 50, 50, 0.9);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 70%;
+            position: relative;
+        }
+        .chart-wrapper {
+            width: 100%;
+        }
+        .info-and-pie-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 20%;
+        }
+        .info-box {
+            background-color: #4a4a4a;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+            position: static;
+            font-size: 12px;
+            font-family: 'Arial', sans-serif;
+        }
+        .info-box p {
+            margin: 3px 0;
+            font-size: 12px;
+            color: #000000;
+        }
+        .info-box .label {
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .info-box .highlight {
+            color: #ff7f0e;
+            font-weight: 500;
+        }
+        .info-box ul {
+            padding-left: 0;
+            list-style: none;
+        }
+        .info-box li {
+            margin-bottom: 8px;
+            color: #000000;
+        }
+        .info-box li span.label {
+            display: inline-block;
+            width: 70px;
+            white-space: nowrap;
+            margin-right: 5px;
+        }
+        .info-box li strong {
+            color: #000000;
+            display: block;
+        }
+        .overall-count {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ffffff;
+        }
+        .overall-count .label {
+            color: #ffffff;
+        }
+        .overall-count span:not(.label) {
+            color: #000000;
+        }
+        .pie-chart-container {
+            background-color: #4a4a4a;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #shippingMethodsPieChart {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        .tooltip {
+            position: absolute;
+            background: #222222;
+            color: #ffffff;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+            transition: opacity 0.2s;
+            border: 1px solid #ffffff;
+        }
+        .business-statement {
+            background-color: #333333;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            text-align: left;
+            position: relative;
+        }
+        .business-statement h2 {
+            font-size: 24px;
+            color: #ff7f0e;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ff7f0e;
+            padding-bottom: 5px;
+            position: sticky;
+            top: 0;
+            background-color: #333333;
+            z-index: 500;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: visible;
+        }
+        .business-statement h3 {
+            font-size: 20px;
+            color: #ffffff;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .business-statement h4 {
+            font-size: 18px;
+            color: #ffffff;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        .business-statement p {
+            font-size: 16px;
+            color: #e0e0e0;
+        }
+        .business-statement ul {
+            padding-left: 25px;
+        }
+        .business-statement li {
+            font-size: 16px;
+            color: #e0e0e0;
+        }
+        .business-statement li::marker {
+            color: #ff7f0e;
+        }
+        #paymentVsShippingLineChart {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .clear-selection-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #ffffff;
+            background-color: #ff7f0e;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        .clear-selection-btn:hover {
+            background-color: #e06b00;
+        }
+        .clear-selection-btn:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(255, 127, 14, 0.5);
+        }
+        .error-message {
+            color: #e41a1c;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .go-to-top-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #ff7f0e;
+            color: #ffffff;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.3s, transform 0.2s;
+            z-index: 1000;
+        }
+        .go-to-top-btn:hover {
+            background-color: #e06b00;
+            transform: scale(1.1);
+        }
+        .go-to-top-btn:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(255, 127, 14, 0.5);
+        }
+        @media (max-width: 768px) {
+            .chart-and-info-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .chart-container {
+                width: 100%;
+            }
+            .info-and-pie-container {
+                width: 100%;
+                max-width: 300px;
+                margin-top: 20px;
+            }
+            .info-box {
+                width: 100%;
+            }
+            .pie-chart-container {
+                width: 100%;
+                height: 200px;
+            }
+            h2 {
+                font-size: 20px;
+                padding: 8px 0;
+            }
+            .student-info {
+                font-size: 10px;
+            }
+            .business-statement h2 {
+                font-size: 18px;
+                padding: 8px 0;
+            }
+            .go-to-top-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-chart-section">
+            <div class="student-info">
+                <span>Student name: Bharath Kumar Kapu</span>
+                <span>Student number: S3425681</span>
+            </div>
+            <h2><span class="scrolling-text">Payment Methods & Shipping Choices</span></h2>
+            <div class="chart-and-info-container" id="chartSection">
+                <div id="payment-vs-shipping-line-chart-container" class="chart-container">
+                    <div class="chart-wrapper">
+                        <h3>Payment Mode vs Shipping Type - Transaction Count (Line Chart)</h3>
+                        <div id="errorMessage" class="error-message" style="display: none;"></div>
+                        <canvas id="paymentVsShippingLineChart"></canvas>
+                        <button id="clearSelectionBtn" class="clear-selection-btn">Clear Selection</button>
+                    </div>
+                </div>
+                <div class="info-and-pie-container">
+                    <div class="info-box" id="infoBox">
+                        <div id="summaryView"></div>
+                        <div id="selectedView" style="display: none;">
+                            <p><span class="label">Shipping Type:</span> <span id="selectedShippingType"></span></p>
+                            <p><span class="label">Total Count:</span> <span id="totalCount"></span></p>
+                            <p><span class="label">Most Used Payment:</span> <span id="mostUsedPaymentMethod" class="highlight"></span></p>
+                        </div>
+                    </div>
+                    <div class="pie-chart-container">
+                        <canvas id="shippingMethodsPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="tooltip" id="tooltip"></div>
+        </div>
+        <div class="business-statement">
+            <h2>Business Statement for Payment Methods & Shipping Choices</h2>
+            <h3>What are These Plots?</h3>
+            <p>The primary visualization is an interactive Chart.js line chart analyzing the relationship between <code>Payment Method</code> and <code>Shipping Type</code>. The x-axis lists payment methods (e.g., Credit Card, PayPal), and the y-axis shows the <code>count</code> of transactions. Each line represents a shipping type (e.g., Standard, Express), with distinct colors for clarity. Interactivity allows users to click on a legend item or a line to toggle visibility—showing only the selected shipping type or all types—and a "Clear Selection" button resets the view to show all types.</p>
+            <p>Additionally, a pie chart below the summary box provides a high-level view of the distribution of shipping types by transaction count, with percentages displayed inside each segment. This complements the line chart by showing the overall popularity of each shipping type across all payment methods, making it easier to identify dominant shipping preferences at a glance.</p>
+            <h3>What is This Business Problem?</h3>
+            <p>The business problem is <strong>Payment Methods & Shipping Choices</strong>, which aims to evaluate how payment methods and shipping options influence transaction frequency. It seeks to:</p>
+            <ul>
+                <li><strong>Optimize payment methods:</strong> Identify which payment methods are most frequently used with specific shipping types, improving checkout efficiency and customer preference alignment.</li>
+                <li><strong>Enhance shipping choices:</strong> Determine which shipping types are most popular across payment methods, refining logistics to balance cost, speed, and customer satisfaction.</li>
+            </ul>
+            <p>This analysis helps businesses streamline operations, reduce friction in purchasing, and increase profitability by focusing on the most effective payment and shipping options.</p>
+            <h3>What Do We Learn from These Plots?</h3>
+            <p>The line chart and pie chart together provide actionable insights into payment and shipping optimization:</p>
+            <h4>Payment Method Impact:</h4>
+            <ul>
+                <li>The line chart shows payment methods with higher peaks (e.g., <code>PayPal</code> reaching around 120 transactions with certain shipping types) indicate frequent use, highlighting popularity or accessibility for specific shipping preferences.</li>
+            </ul>
+            <h4>Shipping Type Impact:</h4>
+            <ul>
+                <li>The line chart reveals shipping types with consistently high counts across payment methods (e.g., <code>Standard</code> at around 100-120 transactions across all methods) indicate a default or cost-conscious choice. Others, like <code>Express</code>, show more variation (e.g., peaking at 120 with PayPal but lower elsewhere), suggesting appeal to specific payment method users.</li>
+                <li>The pie chart reinforces this by showing overall shipping type distribution: <code>Free Shipping</code> leads at 17.3%, followed closely by <code>Standard</code> and <code>Store Pickup</code> at approximately 16.7% each, confirming their popularity as cost-conscious or convenient options.</li>
+            </ul>
+            <h4>Volume Insights:</h4>
+            <ul>
+                <li>The line chart highlights high transaction counts for a shipping type with a specific payment method (e.g., <code>Free Shipping</code> with <code>Debit Card</code> at around 110 transactions), suggesting budget-driven preferences.</li>
+                <li>Lower counts for premium shipping types (e.g., <code>Next Day Air</code> at ~80 transactions with <code>Bank Transfer</code>) indicate niche use, possibly for urgent or high-value purchases. The pie chart shows <code>Next Day Air</code> at 16.6%, not the lowest but not dominant, supporting its niche role.</li>
+            </ul>
+            <h4>Strategic Insights:</h4>
+            <ul>
+                <li><strong>Payment Optimization:</strong> The line chart suggests promoting payment methods that pair well with popular shipping types (e.g., <code>PayPal</code> with <code>Standard</code> at ~110 transactions) to enhance adoption—e.g., streamline checkout for these combinations.</li>
+                <li><strong>Shipping Optimization:</strong> The pie chart identifies high-volume shipping types like <code>Free Shipping</code> (17.3%) and <code>Standard</code> (16.7%), which should be ensured across all payment methods. The line chart supports promoting premium options like <code>Express</code> (16.6% in the pie chart) for specific payment methods (e.g., PayPal) to target premium customers.</li>
+            </ul>
+            <h4>Interactivity Benefits:</h4>
+            <ul>
+                <li>In the line chart, clicking a legend item or line isolates a shipping type, making it easier to analyze its transaction counts across payment methods.</li>
+                <li>Hovering over the line chart reveals precise transaction counts (e.g., <code>Express</code> with <code>Credit Card</code>: ~100 transactions), aiding decisions.</li>
+                <li>The "Clear Selection" button resets the line chart to show all shipping types, improving usability.</li>
+                <li>The pie chart, while not interactive for toggling, provides a quick visual reference with percentage labels (e.g., <code>Free Shipping</code>: 17.3%), enhancing overall understanding.</li>
+            </ul>
+            <h4>Summary</h4>
+            <p>The line chart and pie chart together address optimization by revealing how payment methods and shipping types affect transaction frequency. The line chart identifies popular combinations (e.g., <code>PayPal</code> with <code>Standard</code>), guiding checkout improvements, while the pie chart prioritizes shipping types (e.g., <code>Free Shipping</code> at 17.3%) for logistics focus. Businesses can use these insights to prioritize efficient, customer-preferred methods, enhancing user experience and profitability.</p>
+        </div>
+    </div>
+    <button class="go-to-top-btn" id="goToTopBtn" title="Go to Top">↑</button>
+    <script>
+        let paymentVsShippingLineChart = null;
+        let shippingMethodsPieChart = null;
+        let allLineDatasets = [];
+        let shippingTypes = [];
+        let currentlySelectedType = null;
+        let paymentMethods = [];
+        const datasetPath = "shopping_trends(in).csv";
+
+        const fallbackData = [
+            { "Payment Method": "Credit Card", "Shipping Type": "Express", "Purchase Amount (USD)": 50 },
+            { "Payment Method": "Credit Card", "Shipping Type": "Standard", "Purchase Amount (USD)": 30 },
+            { "Payment Method": "PayPal", "Shipping Type": "Express", "Purchase Amount (USD)": 70 },
+            { "Payment Method": "PayPal", "Shipping Type": "Standard", "Purchase Amount (USD)": 40 },
+            { "Payment Method": "Debit Card", "Shipping Type": "Free Shipping", "Purchase Amount (USD)": 20 },
+            { "Payment Method": "Debit Card", "Shipping Type": "Next Day Air", "Purchase Amount (USD)": 80 },
+            { "Payment Method": "Bank Transfer", "Shipping Type": "Express", "Purchase Amount (USD)": 60 },
+            { "Payment Method": "Bank Transfer", "Shipping Type": "Standard", "Purchase Amount (USD)": 35 },
+            { "Payment Method": "Cash", "Shipping Type": "Store Pickup", "Purchase Amount (USD)": 25 },
+            { "Payment Method": "Cash", "Shipping Type": "2-Day Shipping", "Purchase Amount (USD)": 45 },
+            { "Payment Method": "Venmo", "Shipping Type": "Express", "Purchase Amount (USD)": 55 },
+            { "Payment Method": "Venmo", "Shipping Type": "Standard", "Purchase Amount (USD)": 30 }
+        ];
+
+        const calculateTotalTransactions = (visibleDatasets) => {
+            if (!visibleDatasets || visibleDatasets.length === 0) {
+                console.log("No visible datasets provided to calculate total transactions");
+                return 0;
+            }
+            const total = visibleDatasets.reduce((total, dataset) => {
+                const dataSum = dataset.data ? dataset.data.reduce((sum, count) => sum + (count || 0), 0) : 0;
+                return total + dataSum;
+            }, 0);
+            console.log("Calculated total transactions:", total);
+            return total;
+        };
+
+        const findMostUsedPaymentMethod = (visibleDatasets) => {
+            console.log("Finding most used payment method for datasets:", visibleDatasets);
+            if (!visibleDatasets || visibleDatasets.length === 0 || !paymentMethods || paymentMethods.length === 0) {
+                console.log("No datasets or payment methods available, returning default.");
+                return { paymentMethod: 'None', count: 0, text: 'None (0 transactions)' };
+            }
+            const totalTransactionsByPayment = paymentMethods.map(paymentMethod => {
+                const total = visibleDatasets.reduce((sum, dataset) => {
+                    const index = paymentMethods.indexOf(paymentMethod);
+                    return sum + (dataset.data && index >= 0 ? dataset.data[index] || 0 : 0);
+                }, 0);
+                return { paymentMethod, total };
+            });
+            console.log("Total transactions by payment method:", totalTransactionsByPayment);
+
+            const mostUsed = totalTransactionsByPayment.reduce((max, current) => {
+                return current.total > max.total ? current : max;
+            }, totalTransactionsByPayment[0] || { paymentMethod: 'None', total: 0 });
+
+            const result = { 
+                paymentMethod: mostUsed.paymentMethod, 
+                count: mostUsed.total, 
+                text: `${mostUsed.paymentMethod} (${mostUsed.total} transactions)` 
+            };
+            console.log("Most used payment method result:", result);
+            return result;
+        };
+
+        const displaySummary = () => {
+            console.log("Displaying summary, allLineDatasets:", allLineDatasets);
+            const summaryView = document.getElementById('summaryView');
+            const selectedView = document.getElementById('selectedView');
+            if (!summaryView || !selectedView) {
+                console.error("SummaryView or SelectedView element not found");
+                return;
+            }
+            summaryView.style.display = 'block';
+            selectedView.style.display = 'none';
+
+            const overallCount = calculateTotalTransactions(allLineDatasets);
+
+            const overallCountDiv = document.createElement('div');
+            overallCountDiv.className = 'overall-count';
+            overallCountDiv.innerHTML = `
+                <span class="label">Overall Count:</span> <span>${overallCount}</span>
+            `;
+
+            const summaryList = document.createElement('ul');
+            if (!allLineDatasets || allLineDatasets.length === 0) {
+                const listItem = document.createElement('li');
+                listItem.textContent = 'No data available';
+                summaryList.appendChild(listItem);
+            } else {
+                allLineDatasets.forEach(dataset => {
+                    const totalCount = calculateTotalTransactions([dataset]);
+                    const listItem = document.createElement('li');
+                    listItem.innerHTML = `
+                        <strong>${dataset.label}</strong>
+                        <div><span class="label">Total Count:</span> ${totalCount}</div>
+                    `;
+                    summaryList.appendChild(listItem);
+                });
+            }
+
+            summaryView.innerHTML = '';
+            summaryView.appendChild(overallCountDiv);
+            summaryView.appendChild(summaryList);
+            console.log("Summary displayed successfully with overall count:", overallCount);
+        };
+
+        const updateInfoBox = (shippingType, totalCount, mostUsedPayment = null) => {
+            console.log("Updating info box:", { shippingType, totalCount, mostUsedPayment });
+            const summaryView = document.getElementById('summaryView');
+            const selectedView = document.getElementById('selectedView');
+            const selectedShippingTypeElement = document.getElementById('selectedShippingType');
+            const totalCountElement = document.getElementById('totalCount');
+            const mostUsedPaymentElement = document.getElementById('mostUsedPaymentMethod');
+
+            if (!summaryView || !selectedView || !selectedShippingTypeElement || !totalCountElement || !mostUsedPaymentElement) {
+                console.error("One or more info box elements not found");
+                return;
+            }
+
+            if (!shippingType) {
+                displaySummary();
+            } else {
+                summaryView.style.display = 'none';
+                selectedView.style.display = 'block';
+                selectedShippingTypeElement.textContent = shippingType || 'N/A';
+                totalCountElement.textContent = totalCount !== null ? totalCount : '0';
+                mostUsedPaymentElement.textContent = mostUsedPayment || 'N/A';
+            }
+            console.log("Info box updated successfully");
+        };
+
+        const renderShippingMethodsPieChart = (shippingData) => {
+            console.log("Rendering pie chart with shipping data:", shippingData);
+            const ctx = document.getElementById('shippingMethodsPieChart').getContext('2d');
+            if (!ctx) {
+                console.error("Canvas context not found for shippingMethodsPieChart");
+                return;
+            }
+
+            const total = shippingData.reduce((sum, count) => sum + count, 0);
+            const percentages = shippingData.map(count => ((count / total) * 100).toFixed(1));
+
+            if (shippingMethodsPieChart) {
+                shippingMethodsPieChart.destroy();
+            }
+
+            shippingMethodsPieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: shippingTypes,
+                    datasets: [{
+                        data: shippingData,
+                        backgroundColor: [
+                            '#e41a1c', // Express
+                            '#377eb8', // Standard
+                            '#4daf4a', // Free Shipping
+                            '#ff7f0e', // Store Pickup
+                            '#984ea3', // 2-Day Shipping
+                            '#ffbb33'  // Next Day Air
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 10
+                                },
+                                color: '#ffffff',
+                                boxWidth: 10
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const percentage = percentages[context.dataIndex];
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: {
+                                size: 10,
+                                weight: 'bold'
+                            },
+                            formatter: (value, context) => {
+                                const percentage = percentages[context.dataIndex];
+                                return `${percentage}%`;
+                            },
+                            display: true
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+            console.log("Pie chart rendered successfully");
+        };
+
+        const loadD3AndData = async () => {
+            try {
+                if (!window.Chart) {
+                    throw new Error("Chart.js not loaded");
+                }
+                console.log("Chart.js is loaded");
+
+                const ChartDataLabelsScript = document.createElement('script');
+                ChartDataLabelsScript.src = 'https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js';
+                document.head.appendChild(ChartDataLabelsScript);
+                ChartDataLabelsScript.onload = () => {
+                    console.log("ChartDataLabels plugin loaded successfully");
+                };
+
+                const d3 = await import('https://cdn.jsdelivr.net/npm/d3@7/+esm');
+                console.log("D3 loaded successfully");
+
+                let rawData = fallbackData;
+                try {
+                    console.log("Attempting to fetch CSV from:", datasetPath);
+                    const response = await fetch(datasetPath);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    const csvText = await response.text();
+                    console.log("CSV text fetched successfully, length:", csvText.length);
+                    rawData = d3.csvParse(csvText);
+                    console.log("CSV data parsed successfully:", rawData);
+                } catch (fetchError) {
+                    console.warn("Error loading dataset from path:", datasetPath, fetchError);
+                    const errorMessageDiv = document.getElementById('errorMessage');
+                    errorMessageDiv.style.display = 'block';
+                    errorMessageDiv.innerHTML = `
+                        Failed to load 'shopping_trends(in).csv'. Error: ${fetchError.message}<br>
+                        Please ensure:<br>
+                        1. The file is named exactly 'shopping_trends(in).csv' and is in the same directory as this HTML file.<br>
+                        2. You are running this through a local server (e.g., use 'Live Server' in VS Code or 'python -m http.server').<br>
+                        3. Check the browser console (F12) for detailed errors.<br>
+                        Using fallback data to render the chart.
+                    `;
+                    rawData = fallbackData;
+                    console.log("Using fallback data:", rawData);
+                }
+
+                if (!rawData || rawData.length === 0) {
+                    throw new Error("Raw data is empty or invalid");
+                }
+
+                console.log("Processing raw data...");
+                rawData.forEach(d => {
+                    d["Purchase Amount (USD)"] = +d["Purchase Amount (USD)"];
+                });
+
+                const paymentShippingData = d3.rollup(
+                    rawData,
+                    v => v.length,
+                    d => d["Payment Method"],
+                    d => d["Shipping Type"]
+                );
+
+                const paymentData = d3.rollup(
+                    rawData,
+                    v => v.length,
+                    d => d["Payment Method"]
+                );
+
+                const shippingDataRollup = d3.rollup(
+                    rawData,
+                    v => v.length,
+                    d => d["Shipping Type"]
+                );
+
+                paymentMethods = Array.from(paymentData.keys()).sort();
+                shippingTypes = [...new Set(rawData.map(d => d["Shipping Type"]))].sort();
+                console.log("Payment Methods:", paymentMethods);
+                console.log("Shipping Types:", shippingTypes);
+
+                if (!paymentMethods || paymentMethods.length === 0) {
+                    throw new Error("No payment methods found in the data");
+                }
+                if (!shippingTypes || shippingTypes.length === 0) {
+                    throw new Error("No shipping types found in the data");
+                }
+
+                allLineDatasets = shippingTypes.map((shippingType, index) => {
+                    const colorMap = {
+                        'Express': '#e41a1c',
+                        'Standard': '#377eb8',
+                        'Free Shipping': '#4daf4a',
+                        'Store Pickup': '#ff7f0e',
+                        '2-Day Shipping': '#984ea3',
+                        'Next Day Air': '#ffbb33'
+                    };
+                    const color = colorMap[shippingType] || '#000000';
+                    const data = paymentMethods.map(paymentMethod => {
+                        const count = paymentShippingData.get(paymentMethod)?.get(shippingType) || 0;
+                        return count;
+                    });
+                    return {
+                        label: shippingType,
+                        data: data,
+                        borderColor: color,
+                        backgroundColor: color,
+                        pointBackgroundColor: color,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        fill: false,
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        tension: 0.1
+                    };
+                });
+
+                const shippingCounts = shippingTypes.map(shippingType => {
+                    return shippingDataRollup.get(shippingType) || 0;
+                });
+
+                console.log("Datasets prepared:", allLineDatasets);
+                console.log("Shipping counts for pie chart:", shippingCounts);
+
+                const renderPaymentVsShippingLineChart = (datasetsToShow = allLineDatasets) => {
+                    console.log("Rendering line chart with datasets:", datasetsToShow);
+                    if (paymentVsShippingLineChart) {
+                        paymentVsShippingLineChart.destroy();
+                    }
+                    const ctx = document.getElementById('paymentVsShippingLineChart').getContext('2d');
+                    if (!ctx) {
+                        console.error("Canvas context not found for paymentVsShippingLineChart");
+                        return;
+                    }
+                    paymentVsShippingLineChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: paymentMethods,
+                            datasets: datasetsToShow
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: 'Payment Method',
+                                        font: {
+                                            size: 14,
+                                            weight: '500'
+                                        },
+                                        color: '#ffffff'
+                                    },
+                                    ticks: {
+                                        font: {
+                                            size: 12
+                                        },
+                                        color: '#ffffff'
+                                    }
+                                },
+                                y: {
+                                    title: {
+                                        display: true,
+                                        text: 'Transaction Count',
+                                        font: {
+                                            size: 14,
+                                            weight: '500'
+                                        },
+                                        color: '#ffffff'
+                                    },
+                                    beginAtZero: true,
+                                    ticks: {
+                                        font: {
+                                            size: 12
+                                        },
+                                        color: '#ffffff'
+                                    },
+                                    grid: {
+                                        display: true,
+                                        color: 'rgba(255, 255, 255, 0.1)',
+                                        borderDash: [3, 3]
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    labels: {
+                                        font: {
+                                            size: 12
+                                        },
+                                        color: '#ffffff',
+                                        usePointStyle: true
+                                    },
+                                    onClick: (e, legendItem, legend) => {
+                                        const chart = legend.chart;
+                                        const datasetIndex = legendItem.datasetIndex;
+                                        const selectedLabel = legendItem.text;
+                                        if (currentlySelectedType === selectedLabel) {
+                                            currentlySelectedType = null;
+                                            chart.data.datasets.forEach((dataset, index) => {
+                                                chart.setDatasetVisibility(index, true);
+                                            });
+                                            updateInfoBox(null, null);
+                                        } else {
+                                            currentlySelectedType = selectedLabel;
+                                            chart.data.datasets.forEach((dataset, index) => {
+                                                chart.setDatasetVisibility(index, index === datasetIndex);
+                                            });
+                                            const dataset = chart.data.datasets[datasetIndex];
+                                            const totalCount = calculateTotalTransactions([dataset]);
+                                            const mostUsedPayment = findMostUsedPaymentMethod([dataset]).text;
+                                            updateInfoBox(selectedLabel, totalCount, mostUsedPayment);
+                                        }
+                                        chart.update();
+                                    },
+                                    onHover: (event, legendItem) => {
+                                        const chart = paymentVsShippingLineChart;
+                                        chart.data.datasets.forEach((dataset, index) => {
+                                            dataset.borderWidth = index === legendItem.datasetIndex ? 4 : 2;
+                                            dataset.pointRadius = index === legendItem.datasetIndex ? 6 : 4;
+                                        });
+                                        chart.update();
+                                    },
+                                    onLeave: () => {
+                                        const chart = paymentVsShippingLineChart;
+                                        chart.data.datasets.forEach(dataset => {
+                                            dataset.borderWidth = 3;
+                                            dataset.pointRadius = 5;
+                                        });
+                                        chart.update();
+                                    }
+                                },
+                                title: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    enabled: true,
+                                    backgroundColor: '#222222',
+                                    titleFont: { size: 12 },
+                                    bodyFont: { size: 12 },
+                                    padding: 10,
+                                    cornerRadius: 6,
+                                    borderColor: '#ffffff',
+                                    borderWidth: 1,
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `${context.dataset.label}: ${context.raw} transactions`;
+                                        }
+                                    }
+                                }
+                            },
+                            onClick: (event, elements) => {
+                                if (elements.length > 0) {
+                                    const element = elements[0];
+                                    const datasetIndex = element.datasetIndex;
+                                    const selectedLabel = paymentVsShippingLineChart.data.datasets[datasetIndex].label;
+                                    if (currentlySelectedType === selectedLabel) {
+                                        currentlySelectedType = null;
+                                        paymentVsShippingLineChart.data.datasets.forEach((dataset, index) => {
+                                            paymentVsShippingLineChart.setDatasetVisibility(index, true);
+                                        });
+                                        updateInfoBox(null, null);
+                                    } else {
+                                        currentlySelectedType = selectedLabel;
+                                        paymentVsShippingLineChart.data.datasets.forEach((dataset, index) => {
+                                            paymentVsShippingLineChart.setDatasetVisibility(index, index === datasetIndex);
+                                        });
+                                        const dataset = paymentVsShippingLineChart.data.datasets[datasetIndex];
+                                        const totalCount = calculateTotalTransactions([dataset]);
+                                        const mostUsedPayment = findMostUsedPaymentMethod([dataset]).text;
+                                        updateInfoBox(selectedLabel, totalCount, mostUsedPayment);
+                                    }
+                                    paymentVsShippingLineChart.update();
+                                }
+                            },
+                            animation: {
+                                duration: 1000,
+                                easing: 'easeInOutQuad'
+                            }
+                        },
+                        plugins: [{
+                            beforeDraw: (chart) => {
+                                const ctx = chart.ctx;
+                                ctx.save();
+                                ctx.fillStyle = '#666666';
+                                ctx.fillRect(0, 0, chart.width, chart.height);
+                                ctx.restore();
+                            }
+                        }]
+                    });
+                    console.log("Line chart rendered successfully");
+                };
+
+                renderPaymentVsShippingLineChart();
+                renderShippingMethodsPieChart(shippingCounts);
+                displaySummary();
+
+                document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+                    currentlySelectedType = null;
+                    renderPaymentVsShippingLineChart(allLineDatasets);
+                    updateInfoBox(null, null);
+                });
+
+                document.getElementById('goToTopBtn').addEventListener('click', () => {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            } catch (error) {
+                console.error("Error in loadD3AndData:", error);
+                const errorMessageDiv = document.getElementById('errorMessage');
+                errorMessageDiv.style.display = 'block';
+                errorMessageDiv.innerHTML = `
+                    Failed to load the chart due to an unexpected error: ${error.message}.<br>
+                    Please ensure:<br>
+                    1. You have an active internet connection to load D3.js.<br>
+                    2. The 'shopping_trends(in).csv' file is correctly placed and named.<br>
+                    3. The page is served through a local server.<br>
+                    Check the browser console (F12) for more details.
+                `;
+            }
+        };
+
+        window.addEventListener('load', () => {
+            if (window.Chart) {
+                loadD3AndData();
+            } else {
+                console.error("Chart.js failed to load");
+                const errorMessageDiv = document.getElementById('errorMessage');
+                errorMessageDiv.style.display = 'block';
+                errorMessageDiv.innerHTML = `
+                    Failed to load Chart.js. Please ensure you have an active internet connection.<br>
+                    Check the browser console (F12) for more details.
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
